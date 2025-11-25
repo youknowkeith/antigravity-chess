@@ -1,0 +1,451 @@
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background-color: #1a1a2e;
+    color: #e0e0e0;
+    margin: 0;
+}
+
+.game-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.info-panel {
+    margin-bottom: 20px;
+    text-align: center;
+    width: 100%;
+}
+
+h1 {
+    margin: 0 0 10px 0;
+    font-weight: 300;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #fff;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+}
+
+#status {
+    font-size: 1.2em;
+    margin-bottom: 10px;
+    font-weight: bold;
+    padding: 10px;
+    border-radius: 5px;
+    background: rgba(0, 0, 0, 0.2);
+}
+
+.controls {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 10px;
+}
+
+button {
+    padding: 8px 16px;
+    font-size: 14px;
+    background-color: #4a4e69;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+button:hover {
+    background-color: #9a8c98;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+#reset-btn {
+    background-color: #c0392b;
+}
+
+#reset-btn:hover {
+    background-color: #e74c3c;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(14, 40px);
+    grid-template-rows: repeat(14, 40px);
+    gap: 1px;
+    background-color: #16213e;
+    border: 5px solid #0f3460;
+    border-radius: 4px;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+}
+
+.cell {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 24px;
+    cursor: pointer;
+    position: relative;
+    transition: background-color 0.2s;
+}
+
+.cell.white {
+    background-color: #a8b2d1;
+}
+
+.cell.black {
+    background-color: #4a5568;
+}
+
+.cell.void {
+    background-color: transparent;
+    border: none;
+    cursor: default;
+}
+
+.cell.selected {
+    background-color: #f1c40f !important;
+    box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+}
+
+.cell.valid-move {
+    position: relative;
+}
+
+.cell.valid-move::after {
+    content: '';
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background-color: rgba(46, 204, 113, 0.8);
+    border-radius: 50%;
+    box-shadow: 0 0 5px #2ecc71;
+}
+
+.cell.pending-move {
+    border: 2px dashed;
+    box-sizing: border-box;
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.5;
+    }
+
+    100% {
+        opacity: 1;
+    }
+}
+
+.piece {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    transition: transform 0.6s ease-in-out;
+    z-index: 10;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* Player Colors */
+.piece.red {
+    color: #ff4757;
+    text-shadow: 0 0 5px rgba(255, 71, 87, 0.6);
+}
+
+.piece.blue {
+    color: #2e86de;
+    text-shadow: 0 0 5px rgba(46, 134, 222, 0.6);
+}
+
+.piece.yellow {
+    color: #ffa502;
+    text-shadow: 0 0 5px rgba(255, 165, 2, 0.6);
+}
+
+.piece.green {
+    color: #2ed573;
+    text-shadow: 0 0 5px rgba(46, 213, 115, 0.6);
+}
+
+/* Fog of War */
+.cell.fog {
+    background-color: #000 !important;
+    cursor: default;
+}
+
+.cell.fog .piece {
+    display: none;
+}
+
+/* Move Log */
+#log-container {
+    margin-top: 20px;
+    width: 100%;
+    max-height: 150px;
+    overflow-y: auto;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 5px;
+    padding: 10px;
+    box-sizing: border-box;
+    font-size: 0.9em;
+    text-align: left;
+    font-family: monospace;
+}
+
+.log-entry {
+    margin: 2px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Announcement Overlay */
+#announcement-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.85);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    font-size: 3em;
+    font-weight: bold;
+    text-align: center;
+    z-index: 100;
+    backdrop-filter: blur(5px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+    border-radius: 15px;
+    /* Match container radius */
+}
+
+#announcement-overlay.visible {
+    opacity: 1;
+    pointer-events: all;
+    animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+#announcement-overlay.hidden {
+    display: none;
+}
+
+#announcement-overlay.winner {
+    border: 5px solid #ffd700;
+    box-shadow: 0 0 50px #ffd700;
+    animation: pulseWinner 2s infinite;
+    background: rgba(0, 0, 0, 0.9);
+    font-size: 4em;
+    text-shadow: 0 0 20px #ffd700;
+}
+
+@keyframes pulseWinner {
+    0% {
+        transform: scale(1);
+        box-shadow: 0 0 30px #ffd700;
+    }
+
+    50% {
+        transform: scale(1.05);
+        box-shadow: 0 0 60px #ffd700;
+    }
+
+    100% {
+        transform: scale(1);
+        box-shadow: 0 0 30px #ffd700;
+    }
+}
+
+@keyframes popIn {
+    0% {
+        transform: scale(0.8);
+        opacity: 0;
+    }
+
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+/* Setup Modal */
+.modal {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(26, 26, 46, 0.95);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 200;
+    border-radius: 15px;
+    backdrop-filter: blur(10px);
+}
+
+.modal h2 {
+    color: white;
+    margin-bottom: 30px;
+    font-size: 2em;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.lobby-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    width: 300px;
+}
+
+.lobby-controls input {
+    padding: 10px;
+    border-radius: 5px;
+    border: none;
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    font-size: 1em;
+}
+
+.lobby-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.lobby-buttons button {
+    flex: 1;
+}
+
+.error-msg {
+    color: #ff4757;
+    text-align: center;
+    min-height: 20px;
+}
+
+.players-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+    width: 100%;
+}
+
+.player-item {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 10px;
+    border-radius: 5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: white;
+}
+
+.color-buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.color-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.color-btn:hover {
+    transform: scale(1.1);
+}
+
+.color-btn.red {
+    background-color: #ff4757;
+}
+
+.color-btn.blue {
+    background-color: #2e86de;
+}
+
+.color-btn.yellow {
+    background-color: #ffa502;
+}
+
+.color-btn.green {
+    background-color: #2ed573;
+}
+
+.player-select {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.player-select label {
+    display: flex;
+    flex-direction: column;
+    color: white;
+    font-weight: bold;
+    font-size: 1.2em;
+}
+
+.player-select select {
+    margin-top: 5px;
+    padding: 8px;
+    border-radius: 5px;
+    border: none;
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    font-size: 1em;
+    cursor: pointer;
+}
+
+.player-select select option {
+    background: #1a1a2e;
+}
+
+.player-select label.red {
+    color: #ff4757;
+}
+
+.player-select label.blue {
+    color: #2e86de;
+}
+
+.player-select label.yellow {
+    color: #ffa502;
+}
+
+.player-select label.green {
+    color: #2ed573;
+}
+
+.modal.hidden {
+    display: none;
+}
